@@ -1,0 +1,23 @@
+{
+  "name": "AtoZ Tech Mantra",
+  "short_name": "AtoZ Tech",
+  "description": "Turning ideas into digital solutions — websites, apps, SaaS platforms, payments, security and APIs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#04050d",
+  "theme_color": "#04050d",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
