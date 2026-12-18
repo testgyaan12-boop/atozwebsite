@@ -173,10 +173,10 @@ export type TeamMember = {
 
 export const teamMembers: TeamMember[] = [
   {
-    name: "Majid Ali",
+    name: "Majid Ali Chaudhary",
     role: "Founder & JAVA Full-Stack Developer",
     bio: "Turns complex business ideas into clean, scalable products and keeps every decision focused on real outcomes.",
-    initials: "MA",
+    initials: "MAC",
     experience: "9+ yrs",
     accent: "#22d3ee",
     icon: Code2,
