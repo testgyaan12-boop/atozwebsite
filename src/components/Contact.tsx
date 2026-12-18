@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  Loader2,
   Mail,
   MapPin,
   Phone,
@@ -41,6 +42,25 @@ const budgetOptions = [
   "Not sure yet",
 ];
 
+const contactEmail = "techgyaann07@gmail.com";
+const contactFormName = "contact";
+
+function buildInquirySubject(service: string) {
+  return service ? `New Project Inquiry: ${service}` : "New Project Inquiry";
+}
+
+function buildInquiryBody(values: FormState) {
+  return [
+    `Name: ${values.name.trim()}`,
+    `Email: ${values.email.trim()}`,
+    `Service Needed: ${values.service || "Not selected"}`,
+    `Budget: ${values.budget || "Not specified"}`,
+    "",
+    "Project Details:",
+    values.message.trim(),
+  ].join("\n");
+}
+
 function validate(values: FormState): FormErrors {
   const nextErrors: FormErrors = {};
 
@@ -64,6 +84,8 @@ export function Contact() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -80,29 +102,69 @@ export function Contact() {
 
   const handleChange = (field: keyof FormState, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
+    setSubmitError("");
 
     if (field === "name" || field === "email" || field === "service" || field === "message") {
       setErrors((current) => ({ ...current, [field]: undefined }));
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (submitting) return;
+
     const nextErrors = validate(form);
     setErrors(nextErrors);
+    setSubmitError("");
 
-    if (Object.keys(nextErrors).length === 0) {
+    if (Object.keys(nextErrors).length > 0) return;
+
+    const formData = new FormData(event.currentTarget);
+    const requestBody = new URLSearchParams({
+      "form-name": contactFormName,
+      subject: buildInquirySubject(form.service),
+      name: form.name.trim(),
+      email: form.email.trim(),
+      service: form.service,
+      budget: form.budget || "Not specified",
+      message: form.message.trim(),
+      "bot-field": String(formData.get("bot-field") ?? ""),
+    }).toString();
+
+    setSubmitting(true);
+
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: requestBody,
+      });
+
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
       setSubmitted(true);
+    } catch {
+      setSubmitError(
+        "We could not send your message right now. Please try again or send it using the email draft link below.",
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleReset = () => {
     setForm(initialForm);
     setErrors({});
+    setSubmitError("");
     setSubmitted(false);
   };
 
   const firstName = form.name.trim().split(" ")[0];
+  const inquirySubject = buildInquirySubject(form.service);
+  const mailtoHref = `mailto:${contactEmail}?subject=${encodeURIComponent(inquirySubject)}&body=${encodeURIComponent(buildInquiryBody(form))}`;
 
   return (
     <section
@@ -245,12 +307,13 @@ export function Contact() {
                     <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
                   </span>
                   <h3 className="mt-6 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
-                    Message received{firstName ? `, ${firstName}` : ""}!
+                    Message sent{firstName ? `, ${firstName}` : ""}!
                   </h3>
                   <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-slate-400">
-                    Thanks for reaching out. We will review your project details and get back to
-                    you at <span className="font-medium text-slate-200">{form.email}</span> within
-                    one business day.
+                    Thanks for reaching out. Your inquiry has been sent to our team, and we will
+                    get back to you at{" "}
+                    <span className="font-medium text-slate-200">{form.email}</span> within one
+                    business day.
                   </p>
 
                   <div className="mx-auto mt-6 flex max-w-md flex-wrap justify-center gap-2">
@@ -269,7 +332,20 @@ export function Contact() {
                   </button>
                 </div>
               ) : (
-                <form noValidate onSubmit={handleSubmit} aria-label="Project inquiry form">
+                <form
+                  noValidate
+                  onSubmit={handleSubmit}
+                  aria-label="Project inquiry form"
+                  aria-busy={submitting}
+                >
+                  <input type="hidden" name="form-name" value={contactFormName} />
+                  <input type="hidden" name="subject" value={inquirySubject} />
+                  <p className="hidden" aria-hidden="true">
+                    <label>
+                      Leave this field empty
+                      <input name="bot-field" type="text" tabIndex={-1} autoComplete="off" />
+                    </label>
+                  </p>
                   <p className="text-[10px] font-semibold tracking-[0.2em] text-cyan-300 uppercase">
                     Project inquiry
                   </p>
@@ -421,10 +497,38 @@ export function Contact() {
                     </div>
                   </div>
 
+                  {submitError ? (
+                    <div
+                      role="alert"
+                      className="mt-5 rounded-2xl border border-rose-400/25 bg-rose-400/[0.08] px-4 py-3 text-sm leading-relaxed text-rose-200"
+                    >
+                      <p>{submitError}</p>
+                      <a
+                        href={mailtoHref}
+                        className="mt-2 inline-flex font-semibold text-rose-100 underline decoration-rose-300/40 underline-offset-4 transition-colors hover:text-white"
+                      >
+                        Open email draft with these details
+                      </a>
+                    </div>
+                  ) : null}
+
                   <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <button type="submit" className="btn btn-primary w-full sm:w-auto">
-                      Send Message
-                      <Send className="h-4 w-4" aria-hidden="true" />
+                    <button
+                      type="submit"
+                      className="btn btn-primary w-full sm:w-auto"
+                      disabled={submitting}
+                    >
+                      {submitting ? (
+                        <>
+                          Sending message
+                          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        </>
+                      ) : (
+                        <>
+                          Send Message
+                          <Send className="h-4 w-4" aria-hidden="true" />
+                        </>
+                      )}
                     </button>
                     <p className="text-xs leading-relaxed text-slate-500">
                       We usually reply within 1 business day.
