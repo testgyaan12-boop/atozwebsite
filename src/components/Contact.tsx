@@ -137,7 +137,7 @@ export function Contact() {
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <a
-                href="mailto:hello@atoztechmantra.com"
+                href="mailto:techgyaann07@gmail.com"
                 className="group flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.025] p-4 transition-colors duration-200 hover:border-cyan-400/25 hover:bg-white/[0.045] sm:col-span-2"
               >
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300 transition-transform duration-300 group-hover:scale-105">
@@ -148,7 +148,7 @@ export function Contact() {
                     Email
                   </span>
                   <span className="mt-1 block text-sm font-semibold break-words text-white">
-                    hello@atoztechmantra.com
+                    techgyaann07@gmail.com
                   </span>
                 </span>
               </a>

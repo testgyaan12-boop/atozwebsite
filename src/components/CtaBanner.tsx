@@ -42,7 +42,7 @@ export function CtaBanner() {
                   Book a Free Consultation
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
-                <a href="mailto:hello@atoztechmantra.com" className="btn btn-ghost">
+                <a href="mailto:techgyaann07@gmail.com" className="btn btn-ghost">
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   Email Us
                 </a>
